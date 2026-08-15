@@ -1,0 +1,54 @@
+# Pre-commit hooks.
+#
+# Install once:   pre-commit install
+# Run manually:   pre-commit run --all-files
+#
+# These mirror the CI checks exactly. If pre-commit passes locally, CI passes.
+# Rev pins are updated by Dependabot / `pre-commit autoupdate`.
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: mixed-line-ending
+        args: ["--fix=lf"]
+      - id: detect-aws-credentials
+        args: ["--allow-missing-credentials"]
+      - id: detect-private-key
+
+  - repo: https://github.com/antonbabenko/pre-commit-terraform
+    rev: v1.99.0
+    hooks:
+      # Canonical formatting. Run first so later hooks see clean files.
+      - id: terraform_fmt
+
+      # Syntax + internal consistency. Requires `terraform init` per directory,
+      # so it is the slowest hook here.
+      - id: terraform_validate
+        args:
+          - --hook-config=--retry-once-with-cleanup=true
+
+      # Provider-aware linting.
+      - id: terraform_tflint
+        args:
+          - --args=--config=__GIT_WORKING_DIR__/.tflint.hcl
+
+      # Security scanning. Trivy replaces the deprecated tfsec.
+      - id: terraform_trivy
+        args:
+          - --args=--severity=MEDIUM,HIGH,CRITICAL
+
+      - id: terraform_checkov
+        args:
+          - --args=--config-file=__GIT_WORKING_DIR__/.checkov.yml
+
+      # Regenerate module READMEs from the code.
+      - id: terraform_docs
+        args:
+          - --hook-config=--path-to-file=README.md
+          - --hook-config=--add-to-existing-file=true
+          - --hook-config=--create-file-if-not-exist=true

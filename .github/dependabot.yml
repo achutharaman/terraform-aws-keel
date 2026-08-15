@@ -1,0 +1,26 @@
+version: 2
+updates:
+  # Keep GitHub Action pins current. Action versions in this repo were chosen
+  # at scaffold time and will drift; Dependabot is the fix.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+
+  # Terraform provider constraints in versions.tf.
+  - package-ecosystem: "terraform"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "terraform"
+    directory: "/modules/kms"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "terraform"
+    directory: "/examples/minimal"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "terraform"
+    directory: "/examples/complete"
+    schedule:
+      interval: "weekly"

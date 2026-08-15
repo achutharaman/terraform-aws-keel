@@ -1,0 +1,36 @@
+name: Integration (Terratest)
+
+# MANUAL ONLY. This workflow provisions real AWS resources and is never
+# triggered by a PR or a push. See docs/DECISIONS.md D-002.
+#
+# Before enabling, configure OIDC federation and set the repository variable
+# AWS_ROLE_TO_ASSUME. Never store long-lived AWS keys in GitHub secrets.
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type "apply" to confirm this will create real AWS resources'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  terratest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Guard
+        if: ${{ inputs.confirm != 'apply' }}
+        run: |
+          echo "::error::Confirmation string did not match. Nothing was run."
+          exit 1
+
+      - uses: actions/checkout@v4
+
+      - name: Not yet implemented
+        run: |
+          echo "The Terratest suite lands with the networking module."
+          echo "See test/README.md."

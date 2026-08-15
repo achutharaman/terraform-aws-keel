@@ -1,0 +1,42 @@
+name: Release
+
+# Fires on a semver tag. The Terraform Registry watches the repo's tags and
+# publishes a new module version automatically - this workflow only creates
+# the human-facing GitHub Release.
+#
+# Cut a release with:
+#   git tag -a v0.1.0 -m "kms module"
+#   git push origin v0.1.0
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+      - "v[0-9]+.[0-9]+.[0-9]+-*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Reject tags that are not on main
+        run: |
+          if ! git branch -r --contains "${GITHUB_SHA}" | grep -q 'origin/main'; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not point at a commit on main."
+            exit 1
+          fi
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            --title "${GITHUB_REF_NAME}" \
+            --generate-notes \
+            --verify-tag

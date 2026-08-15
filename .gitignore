@@ -1,0 +1,49 @@
+# --- Terraform ---
+# Local provider/module cache. Never commit: it is machine-specific and large.
+**/.terraform/*
+.terraform/
+
+# State. Never commit: contains plaintext secrets and causes catastrophic
+# conflicts when two people hold divergent copies.
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+crash.log
+crash.*.log
+
+# Variable files. These routinely contain account IDs, ARNs and credentials.
+*.tfvars
+*.tfvars.json
+!example.tfvars
+
+# Saved plans are binary and may embed sensitive values.
+*.tfplan
+*.tfplan.*
+plan.out
+
+# CLI config with credentials
+.terraformrc
+terraform.rc
+
+# Dependency lock file.
+# Reusable MODULES should not commit this - it would pin consumers to our
+# provider hashes. Deployable ROOT configurations SHOULD commit it.
+# This repo publishes modules, so it is ignored. See docs/DECISIONS.md D-010.
+.terraform.lock.hcl
+
+# --- Tooling ---
+.checkov.baseline
+trivy-results.sarif
+tflint-report.*
+.terraform-docs-cache/
+
+# --- Go / Terratest ---
+test/vendor/
+*.test
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

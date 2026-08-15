@@ -1,0 +1,9 @@
+# Trivy misconfiguration suppressions.
+#
+# Format: one AVD check ID per line. EVERY entry must carry a justification
+# comment explaining why the finding is acceptable here. An unjustified
+# suppression is a bug.
+#
+# tfsec check IDs (AVD-AWS-*) carry over to Trivy unchanged.
+
+# (no suppressions yet)

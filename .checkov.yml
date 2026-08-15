@@ -1,0 +1,22 @@
+# Checkov configuration.
+#
+# Checkov is noisier than Trivy and produces more opinionated findings.
+# Running both is deliberate: their rule sets overlap but do not match, and
+# "passes two independent scanners" is a stronger claim than one.
+#
+# EVERY skip below must carry a justification. See CONTRIBUTING.md.
+
+framework:
+  - terraform
+
+quiet: true
+compact: true
+
+# Directories that are not our code.
+skip-path:
+  - .terraform
+  - test/vendor
+
+skip-check: []
+# Example of the required format:
+#   - CKV_AWS_999  # Justification: ...

@@ -1,0 +1,119 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# No AWS credentials are configured anywhere in this workflow. That is
+# deliberate: every check here is static or uses mocked providers, so a fork
+# can open a PR and get a full green build with zero access to any account.
+permissions:
+  contents: read
+
+env:
+  TF_VERSION: "1.15.8"
+
+jobs:
+  fmt:
+    name: terraform fmt
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+      - run: terraform fmt -check -recursive -diff
+
+  validate:
+    name: validate (${{ matrix.dir }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dir:
+          - "."
+          - "modules/kms"
+          - "examples/minimal"
+          - "examples/complete"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+      # -backend=false skips backend initialisation. Without it, init would
+      # try to reach a state backend we neither have nor need for validation.
+      - run: terraform init -backend=false
+        working-directory: ${{ matrix.dir }}
+      - run: terraform validate
+        working-directory: ${{ matrix.dir }}
+
+  test:
+    name: terraform test (${{ matrix.module }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        module:
+          - "modules/kms"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+      - run: terraform init -backend=false
+        working-directory: ${{ matrix.module }}
+      # Tests use `mock_provider`, so no AWS API calls and no credentials.
+      - run: terraform test
+        working-directory: ${{ matrix.module }}
+
+  lint:
+    name: tflint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: terraform-linters/setup-tflint@v4
+        with:
+          tflint_version: latest
+      - run: tflint --init
+      - run: tflint --recursive --config="$(pwd)/.tflint.hcl" --format=compact
+
+  trivy:
+    name: trivy (IaC misconfig)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: config
+          scan-ref: .
+          scanners: misconfig
+          severity: MEDIUM,HIGH,CRITICAL
+          exit-code: "1"
+
+  checkov:
+    name: checkov
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: bridgecrewio/checkov-action@v12
+        with:
+          directory: .
+          config_file: .checkov.yml
+          quiet: true
+          soft_fail: false
+
+  docs:
+    name: terraform-docs drift
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: terraform-docs/gh-actions@v1
+        with:
+          working-dir: modules/kms,examples/minimal,examples/complete
+          config-file: .terraform-docs.yml
+          output-file: README.md
+          output-method: inject
+          # Do not auto-commit. Fail instead, so the author regenerates docs
+          # locally via pre-commit and the PR diff stays honest.
+          fail-on-diff: true
