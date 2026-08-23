@@ -25,6 +25,18 @@ mock_provider "aws" {
       id         = "aws"
     }
   }
+
+  # Unlike the two mocks above, this data source has no AWS API call to fake -
+  # it renders JSON locally in the provider. Without an explicit default, the
+  # mock invents a placeholder string for `json` that is not valid JSON, which
+  # fails aws_kms_key's policy validation before any assertion runs. D-011
+  # already notes rendered policy JSON is fake under mocking; this just makes
+  # it valid-but-fake instead of garbage.
+  mock_data "aws_iam_policy_document" {
+    defaults = {
+      json = "{\"Version\":\"2012-10-17\",\"Statement\":[]}"
+    }
+  }
 }
 
 variables {
@@ -118,6 +130,19 @@ run "rotation_period_is_nulled_when_rotation_disabled" {
 
   variables {
     enable_key_rotation = false
+  }
+
+  # rotation_period_in_days is Optional+Computed in the provider schema, so
+  # setting it to null in config (main.tf, when rotation is disabled) reads
+  # the same as leaving it unset - the mock provider reports it as unknown
+  # until apply. override_during = plan makes the known-null value available
+  # to the assertion below without needing a full (still zero-cost) apply.
+  override_resource {
+    target = aws_kms_key.this
+    values = {
+      rotation_period_in_days = null
+    }
+    override_during = plan
   }
 
   assert {

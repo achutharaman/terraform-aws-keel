@@ -28,7 +28,7 @@ jobs:
           echo "::error::Confirmation string did not match. Nothing was run."
           exit 1
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Not yet implemented
         run: |

@@ -20,6 +20,15 @@ mock_provider "aws" {
       id         = "aws"
     }
   }
+
+  # See defaults.tftest.hcl: without an explicit default, the mocked `json`
+  # is an invalid-JSON placeholder, which fails aws_kms_key's policy
+  # validation before expect_failures gets to check the intended object.
+  mock_data "aws_iam_policy_document" {
+    defaults = {
+      json = "{\"Version\":\"2012-10-17\",\"Statement\":[]}"
+    }
+  }
 }
 
 variables {
