@@ -47,7 +47,7 @@ test/vendor/
 *.swp
 .DS_Store
 Thumbs.db
-
+ 
 # Local project/tooling config, not for the public repo
 CLAUDE.md
 .claude/
