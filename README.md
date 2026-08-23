@@ -5,7 +5,7 @@ baseline — networking, identity, audit, cost guardrails and encryption — wit
 defaults that are secure *and* cheap.
 
 > **Part of the SAR AWS toolkit.**
-> [`sar-aws-barnacle`](https://github.com/<GH_USERNAME>/sar-aws-barnacle) is a
+> [`sar-aws-barnacle`](https://github.com/<Achutharaman>/sar-aws-barnacle) is a
 > Python CLI that **detects** cost waste and hygiene issues in an existing AWS
 > account. This repo is the flip side: it **prevents** them, by provisioning
 > the account correctly from the start. Barnacle tells you what went wrong;
@@ -58,7 +58,7 @@ These are enforced, not aspirational. Full rationale in
 ## Quickstart
 
 ```bash
-git clone https://github.com/<GH_USERNAME>/terraform-aws-baseline
+git clone https://github.com/<Achutharaman>/terraform-aws-baseline
 cd terraform-aws-baseline
 
 # Local hooks — mirror CI exactly
@@ -73,7 +73,7 @@ cd modules/kms && terraform init -backend=false && terraform test
 
 ```hcl
 module "kms" {
-  source  = "<GH_USERNAME>/baseline/aws//modules/kms"
+  source  = "<Achutharaman>/baseline/aws//modules/kms"
   version = "~> 0.1"
 
   name = "audit-logs"

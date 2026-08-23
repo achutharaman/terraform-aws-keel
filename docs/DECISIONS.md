@@ -200,7 +200,7 @@ from within the module directory. CI iterates over `modules/*`.
 | # | Question | Status |
 |---|---|---|
 | Q-1 | AWS account topology — standalone / management / member? | **Open.** Run `aws organizations describe-organization`. Only affects `is_organization_trail` (default `false`) in v1. |
-| Q-2 | GitHub username for the registry namespace | **Open.** Scaffolded as the literal `<GH_USERNAME>`; find-and-replace across the repo. |
+| Q-2 | GitHub username for the registry namespace | **Open.** Scaffolded as the literal `<Achutharaman>`; find-and-replace across the repo. |
 | Q-3 | Default AWS region for examples | **Provisional.** Scaffolded as `us-east-1` in both examples' `region` variable default. |
 | Q-4 | Copyright holder name in LICENSE | **Open.** Scaffolded as `<YOUR NAME>`. |
 
